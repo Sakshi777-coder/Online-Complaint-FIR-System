@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Find Nearby Police Stations</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, button { padding: 10px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h2>Search Nearest Police Stations</h2>
+
+  <input type="text" id="location" placeholder="Enter your city, address or pincode" required>
+  <button onclick="getCoordinates()">Search</button>
+
+  <form id="geoForm" method="POST" action="find_police_osm.php" style="display:none;">
+    <input type="hidden" id="latitude" name="latitude">
+    <input type="hidden" id="longitude" name="longitude">
+  </form>
+
+  <script>
+    function getCoordinates() {
+      const location = document.getElementById("location").value;
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.length > 0) {
+            const lat = data[0].lat;
+            const lon = data[0].lon;
+            document.getElementById("latitude").value = lat;
+            document.getElementById("longitude").value = lon;
+            document.getElementById("geoForm").submit();
+          } else {
+            alert("Location not found. Please enter a valid place.");
+          }
+        })
+        .catch(error => {
+          alert("Failed to fetch coordinates.");
+          console.error(error);
+        });
+    }
+  </script>
+</body>
+</html>
